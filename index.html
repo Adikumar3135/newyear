@@ -1,0 +1,1220 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>A Little Journey Together</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Poppins:wght@400;600;700&display=swap');
+
+    * {
+      box-sizing: border-box
+    }
+
+    html,
+    body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #090611;
+      color: #fff;
+      font-family: Poppins, sans-serif
+    }
+
+    #app {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      max-width: 520px;
+      margin: auto;
+      overflow: hidden;
+      background: #10091c
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%
+    }
+
+    .top {
+      position: absolute;
+      top: 2.2%;
+      left: 0;
+      width: 100%;
+      text-align: center;
+      pointer-events: none;
+      color: #ffdc91;
+      font: 700 clamp(24px, 6.5vw, 37px) Kalam, cursive;
+      text-shadow: 0 2px 18px #000, 0 0 16px #ffcf7b66
+    }
+
+    .year {
+      position: absolute;
+      top: 11.2%;
+      left: 50%;
+      transform: translateX(-50%);
+      min-width: 138px;
+      padding: 7px 25px;
+      text-align: center;
+      border: 2px solid #ffdc91;
+      border-radius: 50px;
+      background: #1a1025;
+      color: #ffdc91;
+      font: 700 30px Kalam, cursive;
+      box-shadow: 0 0 26px #ffdc9155;
+      z-index: 3;
+      transition: all .8s
+    }
+
+    .person {
+      position: absolute;
+      z-index: 4;
+      transform: translate(-50%, -50%);
+      padding: 5px 14px;
+      border-radius: 22px;
+      color: #35152e;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 4px 16px #0008;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none
+    }
+
+    #me {
+      background: #ff719d
+    }
+
+    #you {
+      background: #ffd477
+    }
+
+    .loader {
+      position: absolute;
+      z-index: 10;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(ellipse at 50% 42%, #30213f, #10091c 70%);
+      transition: opacity .9s, visibility .9s
+    }
+
+    .loader.hide {
+      opacity: 0;
+      visibility: hidden
+    }
+
+    .loadbox {
+      width: 78%;
+      text-align: center
+    }
+
+    .heart {
+      font-size: 42px;
+      color: #ffdc91;
+      animation: pulse 1s infinite
+    }
+
+    @keyframes pulse {
+      50% {
+        transform: scale(1.18)
+      }
+    }
+
+    .loadtitle {
+      margin: 12px 0 25px;
+      color: #ffdc91;
+      font: 700 30px Kalam, cursive
+    }
+
+    .track {
+      height: 7px;
+      border-radius: 20px;
+      background: #fff2;
+      overflow: hidden
+    }
+
+    .fill {
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, #a76bd6, #ffdc91);
+      box-shadow: 0 0 15px #ffdc91
+    }
+
+    .pct {
+      margin-top: 12px;
+      color: #ffdc91;
+      font-size: 13px;
+      letter-spacing: 2px
+    }
+
+    .hint {
+      position: absolute;
+      bottom: 4%;
+      width: 100%;
+      text-align: center;
+      color: #fff9;
+      font-size: 11px;
+      letter-spacing: 1.4px;
+      opacity: 0;
+      transition: opacity .7s;
+      text-shadow: 0 2px 8px #000
+    }
+
+    .hint.on {
+      opacity: 1
+    }
+
+    .finish {
+      position: absolute;
+      inset: 0;
+      z-index: 8;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 25px;
+      background: radial-gradient(ellipse at 50% 34%, #21152a66, #10091c22 70%);
+      opacity: 0;
+      visibility: hidden;
+      transition: 1.2s;
+      pointer-events: none;
+      text-shadow: 0 3px 18px #090611, 0 0 28px #ffcf7b55
+    }
+
+    .finish.on {
+      opacity: 1;
+      visibility: visible
+    }
+
+    .love-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 0;
+      filter: brightness(.68) saturate(1.08)
+    }
+
+    .video-shade {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: linear-gradient(180deg, #10091c55, #10091c22 40%, #10091c88)
+    }
+
+    .love-message {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 440px
+    }
+
+    .message-sparkle {
+      font-size: 38px;
+      color: #ffdc91;
+      text-shadow: 0 0 20px #ffdc91
+    }
+
+    .typewriter {
+      display: inline-block;
+      max-width: 100%;
+      margin: 10px 0 14px;
+      color: #ffe0a0;
+      font: 700 clamp(31px, 8vw, 48px) Kalam, cursive;
+      line-height: 1.25;
+      text-shadow: 0 3px 18px #090611, 0 0 25px #ffcf7b88
+    }
+
+    .typewriter:after {
+      content: "";
+      display: inline-block;
+      height: .9em;
+      border-right: 2px solid #ffe0a0;
+      margin-left: 4px;
+      vertical-align: -.08em;
+      animation: caret .75s steps(1) infinite
+    }
+
+    @keyframes caret {
+      50% {
+        opacity: 0
+      }
+    }
+
+    .love-subtitle {
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 1s, transform 1s
+    }
+
+    .love-subtitle.reveal {
+      opacity: 1;
+      transform: translateY(0)
+    }
+
+    .finish h2 {
+      margin: 0;
+      color: #ffdc91;
+      font: 700 36px Kalam, cursive
+    }
+
+    .finish p {
+      line-height: 1.8;
+      color: #f1e7f7
+    }
+
+    .memories {
+      position: absolute;
+      inset: 0;
+      z-index: 9;
+      overflow: auto;
+      padding: 34px 18px 50px;
+      background: radial-gradient(ellipse at 50% 10%, #38234d, #10091c 66%);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(25px);
+      transition: opacity 1s, transform 1s, visibility 1s;
+      perspective: 1100px
+    }
+
+    .memories.on {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0)
+    }
+
+    .gallery-head {
+      text-align: center;
+      margin: 4px auto 26px;
+      max-width: 500px
+    }
+
+    .gallery-kicker {
+      font-size: 10px;
+      letter-spacing: 3px;
+      color: #e9bd79
+    }
+
+    .gallery-head h2 {
+      margin: 8px 0;
+      color: #ffe0a0;
+      font: 700 clamp(26px, 7vw, 38px) Kalam, cursive;
+      text-shadow: 0 4px 20px #000
+    }
+
+    .gallery-head p {
+      font-size: 12px;
+      color: #e5d5ee
+    }
+
+    .month-stage {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 15px;
+      max-width: 470px;
+      margin: 0 auto;
+      perspective: 1000px
+    }
+
+    .month-card {
+      position: relative;
+      min-height: 145px;
+      border: 1px solid #ffdc9166;
+      border-radius: 15px;
+      overflow: hidden;
+      cursor: pointer;
+      transform: rotateY(-7deg) rotateX(3deg);
+      transform-style: preserve-3d;
+      box-shadow: 0 14px 25px #0008, inset 0 0 20px #fff1;
+      transition: transform .35s, box-shadow .35s;
+      background: linear-gradient(145deg, #60416f, #21132f)
+    }
+
+    .month-card:hover,
+    .month-card:focus {
+      transform: translateY(-8px) rotateY(0) rotateX(0) scale(1.035);
+      box-shadow: 0 22px 34px #000a, 0 0 20px #ffdc9140;
+      outline: none
+    }
+
+    .month-card:before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(145deg, #fff2, transparent 42%, #09061188);
+      pointer-events: none
+    }
+
+    .month-card .month-number {
+      position: absolute;
+      top: 9px;
+      left: 11px;
+      color: #ffdc91;
+      font-size: 10px;
+      letter-spacing: 2px
+    }
+
+    .month-card .month-name {
+      position: absolute;
+      left: 11px;
+      bottom: 12px;
+      color: #fff;
+      font: 700 22px Kalam, cursive;
+      text-shadow: 0 2px 8px #000
+    }
+
+    .month-card .month-icon {
+      position: absolute;
+      right: 9px;
+      top: 33px;
+      font-size: 39px;
+      filter: drop-shadow(0 7px 9px #0008)
+    }
+
+    .month-card .count {
+      position: absolute;
+      right: 10px;
+      bottom: 13px;
+      color: #ffdfaa;
+      font-size: 9px
+    }
+
+    .month-detail {
+      display: none;
+      max-width: 520px;
+      margin: 10px auto 0;
+      text-align: center;
+      animation: detailIn .55s ease
+    }
+
+    .month-detail.open {
+      display: block
+    }
+
+    @keyframes detailIn {
+      from {
+        opacity: 0;
+        transform: translateY(15px) rotateX(-5deg)
+      }
+
+      to {
+        opacity: 1;
+        transform: none
+      }
+    }
+
+    .back-months {
+      border: 1px solid #ffdc9177;
+      border-radius: 30px;
+      background: #241531;
+      color: #ffdc91;
+      padding: 8px 15px;
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer
+    }
+
+    .month-detail h3 {
+      color: #ffe0a0;
+      font: 700 30px Kalam, cursive;
+      margin: 13px 0 0
+    }
+
+    .month-detail>p {
+      font-size: 12px;
+      color: #e5d5ee;
+      margin: 0 0 18px
+    }
+
+    .memory-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px
+    }
+
+    .memory-tile {
+      position: relative;
+      aspect-ratio: 4/5;
+      border-radius: 13px;
+      overflow: hidden;
+      border: 1px solid #ffdc9166;
+      box-shadow: 0 10px 24px #0008;
+      background: #30213e;
+      transform: translateZ(0)
+    }
+
+    .memory-tile img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block
+    }
+
+    .memory-tile span {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 24px 9px 9px;
+      text-align: left;
+      color: #fff;
+      font-size: 11px;
+      background: linear-gradient(transparent, #080611dd)
+    }
+
+    .photo-note {
+      margin-top: 17px;
+      color: #b9a8c6;
+      font-size: 10px
+    }
+
+    @media(max-width:360px) {
+      .month-stage {
+        gap: 9px
+      }
+
+      .month-card {
+        min-height: 125px
+      }
+
+      .month-card .month-name {
+        font-size: 18px
+      }
+    }
+
+
+    /* Opening video shown before the letter */
+    .letter-intro-video {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      display: grid;
+      place-items: center;
+      background: #08040b;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity .5s, visibility .5s
+    }
+
+    .letter-intro-video.on {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto
+    }
+
+    .letter-intro-video video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #08040b
+    }
+
+    .intro-video-close {
+      position: absolute;
+      z-index: 2;
+      top: 18px;
+      right: 18px;
+      border: 1px solid #ffdc9180;
+      border-radius: 24px;
+      padding: 8px 13px;
+      background: #21152acc;
+      color: #ffe0a0;
+      font: 12px Poppins, sans-serif;
+      cursor: pointer
+    }
+
+    .letter-image-wrap {
+      position: relative;
+      width: min(94vw, 480px);
+      height: min(78vh, 760px);
+      min-height: 460px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 18px 28px #0009);
+      animation: paperAppear 1.1s cubic-bezier(.2, .8, .2, 1) both
+    }
+
+    .letter-image-wrap img {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      border-radius: 5px
+    }
+
+    .letter-image-writing {
+      position: relative;
+      z-index: 1;
+      width: 64%;
+      height: 54%;
+      margin-top: 3%;
+      overflow: auto;
+      color: #39251d;
+      font: clamp(12px, 3.3vw, 17px)/1.72 Kalam, cursive;
+      white-space: pre-wrap;
+      text-shadow: 0 0 .3px #39251d
+    }
+
+    .letter-image-writing:after {
+      content: "";
+      display: inline-block;
+      height: 1em;
+      border-right: 1.5px solid #39251d;
+      margin-left: 2px;
+      vertical-align: -.12em;
+      animation: caret .75s steps(1) infinite
+    }
+
+    @keyframes paperAppear {
+      from {
+        opacity: 0;
+        transform: translateY(45px) rotateY(-12deg) scale(.88)
+      }
+
+      to {
+        opacity: 1;
+        transform: none
+      }
+    }
+
+    @media(max-height:650px) {
+      .letter-image-wrap {
+        height: 84vh;
+        min-height: 0
+      }
+
+      .letter-image-writing {
+        font-size: 12px;
+        line-height: 1.5
+      }
+    }
+
+    /* 3D love letter */
+    .letter-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 12;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: auto;
+      padding: 48px 18px 30px;
+      background: radial-gradient(ellipse at 50% 30%, #55304e, #160d22 72%);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity .65s, visibility .65s
+    }
+
+    .letter-screen.on {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto
+    }
+
+    .letter-close {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      border: 1px solid #ffdc9180;
+      border-radius: 24px;
+      padding: 8px 13px;
+      background: #21152acc;
+      color: #ffe0a0;
+      font: 12px Poppins, sans-serif;
+      cursor: pointer
+    }
+
+    .letter-heading {
+      color: #ffe0a0;
+      font: 700 clamp(25px, 7vw, 38px) Kalam, cursive;
+      text-align: center;
+      text-shadow: 0 0 22px #ffdc9166;
+      margin-bottom: 14px
+    }
+
+    .envelope-scene {
+      position: relative;
+      width: min(82vw, 350px);
+      height: 280px;
+      perspective: 1200px;
+      transform-style: preserve-3d;
+      margin: 15px auto 5px
+    }
+
+    .envelope-shadow {
+      position: absolute;
+      left: 8%;
+      right: 8%;
+      bottom: 7px;
+      height: 35px;
+      border-radius: 50%;
+      background: #0008;
+      filter: blur(15px)
+    }
+
+    .envelope-back,
+    .envelope-front,
+    .envelope-flap {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 25px;
+      height: 190px;
+      border-radius: 8px 8px 13px 13px
+    }
+
+    .envelope-back {
+      z-index: 1;
+      background: linear-gradient(145deg, #f6c78d, #a85b72);
+      box-shadow: 0 18px 35px #0008
+    }
+
+    .envelope-front {
+      z-index: 4;
+      background: linear-gradient(145deg, #e6a878, #a94e6b);
+      clip-path: polygon(0 0, 50% 58%, 100% 0, 100% 100%, 0 100%);
+      border-radius: 8px 8px 13px 13px
+    }
+
+    .envelope-flap {
+      z-index: 5;
+      top: 65px;
+      bottom: auto;
+      height: 145px;
+      transform-origin: top center;
+      transform: rotateX(0deg);
+      background: linear-gradient(160deg, #ffd9a0, #b8667b);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transition: transform 1s cubic-bezier(.2, .8, .2, 1);
+      backface-visibility: visible
+    }
+
+    .letter-paper {
+      position: absolute;
+      z-index: 2;
+      left: 7%;
+      right: 7%;
+      bottom: 42px;
+      height: 220px;
+      overflow: auto;
+      padding: 18px 17px 15px;
+      border-radius: 7px;
+      background: linear-gradient(145deg, #fff8e9, #f0d9bd);
+      color: #573449;
+      box-shadow: 0 8px 25px #0005;
+      transform: translateY(105px) rotateX(-8deg) scale(.9);
+      transform-origin: bottom center;
+      transition: transform 1.2s cubic-bezier(.16, .8, .2, 1) .35s
+    }
+
+    .paper-heart {
+      color: #c34e70;
+      font-size: 19px;
+      text-align: center
+    }
+
+    .paper-title {
+      text-align: center;
+      font: 700 22px Kalam, cursive;
+      color: #88445d
+    }
+
+    .letter-typed {
+      min-height: 92px;
+      margin: 8px 0;
+      color: #573449;
+      font: 15px/1.65 Kalam, cursive;
+      white-space: pre-wrap
+    }
+
+    .paper-sign {
+      text-align: right;
+      color: #a14d6b;
+      font: 700 17px Kalam, cursive
+    }
+
+    .envelope-seal {
+      position: absolute;
+      z-index: 6;
+      left: 50%;
+      top: 61%;
+      transform: translate(-50%, -50%);
+      width: 35px;
+      height: 35px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at 35% 30%, #ffb6c7, #9e315c);
+      color: #fff1df;
+      box-shadow: 0 3px 10px #57203d;
+      transition: opacity .3s, transform .5s
+    }
+
+    .letter-screen.opened .envelope-flap {
+      transform: rotateX(180deg);
+      z-index: 1
+    }
+
+    .letter-screen.opened .letter-paper {
+      transform: translateY(-62px) rotateX(0) scale(1);
+      z-index: 3
+    }
+
+    .letter-screen.opened .envelope-seal {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(.3)
+    }
+
+    .letter-hint {
+      margin-top: 13px;
+      color: #e9c9df;
+      font-size: 11px;
+      letter-spacing: 1px;
+      text-align: center
+    }
+
+    @media(max-height:650px) {
+      .envelope-scene {
+        height: 245px;
+        transform: scale(.88);
+        margin: -5px auto
+      }
+
+      .letter-heading {
+        margin-bottom: 0
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main id="app">
+    <canvas id="world"></canvas>
+    <div class="top">A little journey together...</div>
+    <div class="year" id="year">2027</div>
+    <div class="person" id="me">Me</div>
+    <div class="person" id="you">You</div>
+    <div class="hint" id="hint">LEAVING 2026 • ENTERING 2027 TOGETHER ✨</div>
+    <section class="loader" id="loader">
+      <div class="loadbox">
+        <div class="heart">♥</div>
+        <div class="loadtitle">Preparing our journey...</div>
+        <div class="track">
+          <div class="fill" id="fill"></div>
+        </div>
+        <div class="pct"><span id="pct">0</span>%</div>
+      </div>
+    </section>
+    <section class="finish" id="finish">
+      <video class="love-video" id="loveVideo" autoplay muted loop playsinline preload="auto">
+        <source src="videoplayback (1).mp4" type="video/mp4">
+      </video>
+      <div class="video-shade"></div>
+      <button id="playVideoBtn" type="button"
+        style="display:none;position:absolute;z-index:3;bottom:24px;left:50%;transform:translateX(-50%);padding:10px 18px;border:1px solid #ffdc91;border-radius:28px;background:#21152acc;color:#ffe0a0;font:600 12px Poppins,sans-serif;cursor:pointer;pointer-events:auto">▶
+        Play our video</button>
+      <div class="love-message">
+        <div class="message-sparkle">✦ ✧ ✦</div>
+        <h2 class="typewriter" id="loveText"></h2>
+        <p class="love-subtitle" id="loveSubtitle">Here’s to another year of us.<br>Every road, every moment, together.
+          ❤️</p>
+        <div class="cinema-note">A LITTLE MAGIC JUST FOR US ✨</div><button id="openLetter"
+          style="margin-top:22px;margin-right:8px;padding:11px 21px;border:1px solid #ffdc91;border-radius:30px;background:linear-gradient(135deg,#6b315d,#29172f);color:#ffe0a0;font:600 12px Poppins,sans-serif;cursor:pointer;pointer-events:auto">💌
+          Message</button><button onclick="window.location.href = 'memories.html'" id="openMemories" 
+          style="margin-top:22px;padding:11px 21px;border:1px solid #ffdc91;border-radius:30px;background:#21152acc;color:#ffe0a0;font:600 12px Poppins,sans-serif;cursor:pointer;pointer-events:auto">Open
+          our memories ♡</button>
+      </div>
+    </section>
+
+
+
+    <section class="letter-intro-video" id="letterIntroVideo" aria-hidden="true">
+      <button class="intro-video-close" id="closeIntroVideo" type="button">✕ Close</button>
+      <video id="openingLetterVideo" playsinline preload="auto">
+        <source src="opening-letter.mp4" type="video/mp4">
+      </video>
+    </section>
+
+    <section class="letter-screen" id="letterScreen" aria-hidden="true">
+      <button class="letter-close" id="closeLetter" type="button">✕ Close letter</button>
+      <div class="letter-heading">A letter from my heart</div>
+      <div class="letter-image-wrap">
+        <img src="letter-assets/blank-romantic-letter.png" alt="Blank vintage romantic parchment letter">
+        <div class="letter-image-writing" id="letterTyped"></div>
+      </div>
+      <div class="letter-hint" id="letterHint">A little letter, written just for you…</div>
+    </section>
+
+    <section class="memories" id="memories">
+      <div class="gallery-head">
+        <div class="gallery-kicker">OUR STORY • 2026</div>
+        <h2>Little Moments, Forever Memories</h2>
+        <p>Choose a month to open its memories ❤️</p>
+      </div>
+      <div class="month-stage" id="monthStage" aria-label="3D month gallery"></div>
+      <div class="month-detail" id="monthDetail">
+        <button class="back-months" id="backMonths">← All months</button>
+        <h3 id="detailTitle">January 2026</h3>
+        <p id="detailCaption">Our little moments together</p>
+        <div class="memory-grid" id="memoryGrid"></div>
+        <div class="photo-note">Replace the sample images with your own photos in the memories folder.</div>
+      </div>
+    </section>
+  </main>
+  <script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+  <script type="module">
+    import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+    import { RGBELoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/RGBELoader.js';
+
+    const canvas = document.querySelector('#world'), app = document.querySelector('#app');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+    const scene = new THREE.Scene(); scene.background = new THREE.Color('#10091c'); scene.fog = new THREE.FogExp2('#10091c', 0.022);
+    const camera = new THREE.PerspectiveCamera(43, 1, .1, 100); camera.position.set(0, 7.2, 15.8); camera.lookAt(0, 1, -5.5);
+    scene.add(new THREE.HemisphereLight(0x9a8bbd, 0x17101d, 1.25));
+    const moon = new THREE.DirectionalLight(0xffe2b0, 2.2); moon.position.set(-5, 12, 7); moon.castShadow = true;
+    moon.shadow.mapSize.set(2048, 2048); moon.shadow.camera.left = -18; moon.shadow.camera.right = 18; moon.shadow.camera.top = 18; moon.shadow.camera.bottom = -18;
+    moon.shadow.bias = -.00025; moon.shadow.radius = 5; scene.add(moon);
+    const warm = new THREE.PointLight(0xffc96e, 45, 22, 2); warm.position.set(0, 4, -18); scene.add(warm);
+
+    // Procedural asphalt maps: fine grain/albedo, tangent normal detail, roughness and AO.
+    function noiseTexture(size, mode) {
+      const c = document.createElement('canvas'); c.width = c.height = size; const x = c.getContext('2d'), im = x.createImageData(size, size);
+      for (let i = 0; i < size * size; i++) {
+        const n = Math.random(), p = i * 4;
+        if (mode === 'normal') { im.data[p] = 128 + (n - .5) * 34; im.data[p + 1] = 128 + (Math.random() - .5) * 34; im.data[p + 2] = 245; im.data[p + 3] = 255; }
+        else if (mode === 'rough') { const v = 165 + Math.floor(n * 75); im.data[p] = im.data[p + 1] = im.data[p + 2] = v; im.data[p + 3] = 255; }
+        else if (mode === 'ao') { const v = 175 + Math.floor(n * 65); im.data[p] = im.data[p + 1] = im.data[p + 2] = v; im.data[p + 3] = 255; }
+        else { const v = 42 + Math.floor(n * 25); im.data[p] = v; im.data[p + 1] = v; im.data[p + 2] = v + 3; im.data[p + 3] = 255; }
+      }
+      x.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 8);
+      if (mode === 'color') t.colorSpace = THREE.SRGBColorSpace; return t;
+    }
+    const asphaltMap = noiseTexture(512, 'color'), normalMap = noiseTexture(512, 'normal'), roughMap = noiseTexture(512, 'rough'), aoMap = noiseTexture(512, 'ao');
+
+    // Winding centre line. Road mesh is built across the curve, with real thickness and UVs.
+    const roadCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(1.1, .10, 15), new THREE.Vector3(1.8, .08, 10),
+      new THREE.Vector3(-1.8, .08, 5), new THREE.Vector3(-3.2, .08, 0),
+      new THREE.Vector3(-1.7, .08, -5), new THREE.Vector3(.15, .08, -11),
+      new THREE.Vector3(0, .08, -19)
+    ]);
+    function makeRoad(width, segments) {
+      const verts = [], uv = [], idx = []; const up = new THREE.Vector3(0, 1, 0);
+      for (let i = 0; i <= segments; i++) {
+        const t = i / segments, pt = roadCurve.getPointAt(t), tan = roadCurve.getTangentAt(t).normalize();
+        const side = new THREE.Vector3().crossVectors(tan, up).normalize();
+        for (let j = 0; j <= 12; j++) { const u = j / 12 - .5, p = pt.clone().addScaledVector(side, u * width); verts.push(p.x, p.y, p.z); uv.push(j / 12, t * 12); }
+        if (i < segments) for (let j = 0; j < 12; j++) { const a = i * 13 + j, b = a + 13; idx.push(a, b, a + 1, b, b + 1, a + 1); }
+      }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); g.setAttribute('uv2', g.attributes.uv); return g;
+    }
+    const roadMat = new THREE.MeshStandardMaterial({ map: asphaltMap, normalMap, normalScale: new THREE.Vector2(.42, .42), roughnessMap: roughMap, aoMap, aoMapIntensity: 1.3, roughness: .92, metalness: 0 });
+    const road = new THREE.Mesh(makeRoad(5.6, 260), roadMat); road.position.y = .13; road.receiveShadow = true; scene.add(road);
+
+    // Deformed terrain: lower the ground under the road and build soft shoulders beside it.
+    const terrainGeo = new THREE.PlaneGeometry(70, 90, 180, 220); terrainGeo.rotateX(-Math.PI / 2);
+    const pos = terrainGeo.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i), z = pos.getZ(i); let nearest = 100;
+      for (let k = 0; k <= 60; k++) { const p = roadCurve.getPointAt(k / 60); nearest = Math.min(nearest, Math.hypot(x - p.x, z - p.z)); }
+      const depression = Math.exp(-Math.pow(nearest / 3.5, 2)) * .18;
+      const shoulder = Math.exp(-Math.pow((nearest - 4.3) / 2.4, 2)) * .22;
+      const rolling = (Math.sin(x * .42 + z * .17) + Math.cos(z * .31 - x * .18)) * .11;
+      pos.setY(i, -.55 - depression + shoulder + rolling);
+    }
+    terrainGeo.computeVertexNormals(); terrainGeo.setAttribute('uv2', terrainGeo.attributes.uv);
+    const groundMat = new THREE.MeshStandardMaterial({ color: 0x21172a, roughness: 1, aoMap, aoMapIntensity: 1.5 });
+    const ground = new THREE.Mesh(terrainGeo, groundMat); ground.receiveShadow = true; scene.add(ground);
+
+    // Raised warm road shoulders, reflective edge lines and dashed centre markings.
+    function addTube(curve, radius, material) { const m = new THREE.Mesh(new THREE.TubeGeometry(curve, 220, radius, 8, false), material); m.castShadow = true; m.receiveShadow = true; scene.add(m); return m; }
+    const edgeMat = new THREE.MeshStandardMaterial({ color: 0xffd88a, emissive: 0x8a4d13, emissiveIntensity: .65, roughness: .48 });
+    for (const side of [-1, 1]) {
+      const pts = []; for (let i = 0; i <= 180; i++) { const t = i / 180, p = roadCurve.getPointAt(t), tan = roadCurve.getTangentAt(t), v = new THREE.Vector3().crossVectors(tan, new THREE.Vector3(0, 1, 0)).normalize(); pts.push(p.clone().addScaledVector(v, side * 2.72).add(new THREE.Vector3(0, .22, 0))); }
+      addTube(new THREE.CatmullRomCurve3(pts), .055, edgeMat);
+    }
+    const dashMat = new THREE.MeshStandardMaterial({ color: 0xf7ead7, emissive: 0x6d5a4b, emissiveIntensity: .18, roughness: .7 });
+    for (let i = 0; i < 35; i++) {
+      const t = .035 + i * .027; if (t > .96) break;
+      const p = roadCurve.getPointAt(t), tan = roadCurve.getTangentAt(t);
+      const dash = new THREE.Mesh(new THREE.BoxGeometry(.10, .035, .72), dashMat);
+      dash.position.copy(p); dash.position.y = .235; dash.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), tan); dash.receiveShadow = true; scene.add(dash);
+    }
+
+    // Distant softly glowing doorway / New Year portal.
+    const archPts = []; for (let i = 0; i <= 48; i++) { const a = Math.PI * i / 48; archPts.push(new THREE.Vector3(Math.cos(a) * 2.15, 1.0 + Math.sin(a) * 3.2, -19.1)); }
+    addTube(new THREE.CatmullRomCurve3(archPts), .075, edgeMat);
+    const portalLight = new THREE.PointLight(0xffd58a, 85, 13, 2); portalLight.position.set(0, 3, -18); scene.add(portalLight);
+
+    // Sparse stars and tiny warm ground lights.
+    const starGeo = new THREE.BufferGeometry(), starPos = [];
+    for (let i = 0; i < 230; i++)starPos.push((Math.random() - .5) * 65, Math.random() * 20 + 3, -Math.random() * 65);
+    starGeo.setAttribute('position', new THREE.Float32BufferAttribute(starPos, 3));
+    scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xe9d8ff, size: .055, transparent: true, opacity: .8 })));
+
+    let hdrReady = false;
+    new RGBELoader().load('https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/kloppenheim_02_puresky_1k.hdr', tex => {
+      tex.mapping = THREE.EquirectangularReflectionMapping; scene.environment = tex; scene.background = tex; scene.backgroundBlurriness = .45; hdrReady = true;
+    }, undefined, () => { /* Keep the built-in procedural night sky if HDRI is unavailable. */ });
+
+    // Little glowing travellers, their HTML name tags are projected over the 3D scene.
+    function makeTraveller(color) {
+      const group = new THREE.Group(); const body = new THREE.Mesh(new THREE.SphereGeometry(.22, 20, 16), new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: .75, roughness: .3 }));
+      body.position.y = .38; group.add(body);
+      const halo = new THREE.Mesh(new THREE.TorusGeometry(.28, .025, 8, 32), new THREE.MeshBasicMaterial({ color })); halo.rotation.x = Math.PI / 2; halo.position.y = .18; group.add(halo);
+      scene.add(group); return group;
+    }
+    const travellerMe = makeTraveller(0xff6e9e), travellerYou = makeTraveller(0xffd477);
+    const meTag = document.querySelector('#me'), youTag = document.querySelector('#you');
+    const temp = new THREE.Vector3();
+    function projectTag(obj, el) { temp.copy(obj.position).add(new THREE.Vector3(0, 1.05, 0)).project(camera); el.style.left = ((temp.x * .5 + .5) * app.clientWidth) + 'px'; el.style.top = ((-temp.y * .5 + .5) * app.clientHeight) + 'px'; }
+    function resize() { const w = app.clientWidth, h = app.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+    window.addEventListener('resize', resize); resize();
+
+    let progress = 0, journeyStarted = false, journeyStart = 0;
+    let celebrationStarted = false, celebrationStart = 0, lastFirework = 0;
+    const fireworks = [];
+    const fireworkColors = [0xffd477, 0xff78a8, 0xa879ff, 0x8fe8ff, 0xfff0d0, 0xff9b55];
+    function launchFirework() {
+      const x = (Math.random() - .5) * 15, y = 5 + Math.random() * 7, z = -7 - Math.random() * 15;
+      const color = fireworkColors[Math.floor(Math.random() * fireworkColors.length)];
+      const count = 75 + Math.floor(Math.random() * 55), positions = new Float32Array(count * 3), velocities = [];
+      for (let i = 0; i < count; i++) {
+        positions[i * 3] = x; positions[i * 3 + 1] = y; positions[i * 3 + 2] = z;
+        const angle = Math.random() * Math.PI * 2, elevation = (Math.random() - .5) * Math.PI;
+        const speed = 2.2 + Math.random() * 4.2;
+        velocities.push(new THREE.Vector3(Math.cos(angle) * Math.cos(elevation) * speed,
+          Math.sin(elevation) * speed, Math.sin(angle) * Math.cos(elevation) * speed));
+      }
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      const material = new THREE.PointsMaterial({ color, size: .095, transparent: true, opacity: 1, depthWrite: false, blending: THREE.AdditiveBlending });
+      const points = new THREE.Points(geometry, material); scene.add(points);
+      fireworks.push({ points, velocities, age: 0, life: 2.3 + Math.random() * .8 });
+    }
+    function updateFireworks(dt) {
+      for (let i = fireworks.length - 1; i >= 0; i--) {
+        const f = fireworks[i]; f.age += dt;
+        const a = f.points.geometry.attributes.position;
+        for (let j = 0; j < f.velocities.length; j++) {
+          const v = f.velocities[j]; v.y -= 3.4 * dt;
+          a.array[j * 3] += v.x * dt; a.array[j * 3 + 1] += v.y * dt; a.array[j * 3 + 2] += v.z * dt;
+        }
+        a.needsUpdate = true; f.points.material.opacity = Math.max(0, 1 - f.age / f.life);
+        if (f.age >= f.life) { scene.remove(f.points); f.points.geometry.dispose(); f.points.material.dispose(); fireworks.splice(i, 1); }
+      }
+    }
+    const fill = document.querySelector('#fill'), pct = document.querySelector('#pct'), loader = document.querySelector('#loader');
+    const year = document.querySelector('#year'), hint = document.querySelector('#hint'), finish = document.querySelector('#finish');
+    
+    function startLoveWriting() {
+      const message = "Happy New Year 2027, My Love ❤️";
+      const target = document.getElementById('loveText');
+      const subtitle = document.getElementById('loveSubtitle');
+      target.textContent = "";
+      subtitle.classList.remove('reveal');
+      let i = 0;
+      const typing = setInterval(() => {
+        target.textContent += message.charAt(i);
+        i++;
+        if (i >= message.length) {
+          clearInterval(typing);
+          setTimeout(() => subtitle.classList.add('reveal'), 450);
+        }
+      }, 105);
+    }
+
+    const memories = document.getElementById('memories');
+    const monthStage = document.getElementById('monthStage');
+    const monthDetail = document.getElementById('monthDetail');
+    const memoryGrid = document.getElementById('memoryGrid');
+    const monthData = [
+      ['January', '❄️', '#344b70', '#17243b', 'New beginnings'],
+      ['February', '💗', '#8d4567', '#35172e', 'A month full of love'],
+      ['March', '🌸', '#9c6480', '#39233e', 'Little happy moments'],
+      ['April', '🌷', '#6a8b79', '#1e3937', 'Growing together'],
+      ['May', '☀️', '#a76c45', '#45251d', 'Sunny memories'],
+      ['June', '🌧️', '#456c88', '#172c43', 'Rainy day stories'],
+      ['July', '🌻', '#a28a4d', '#3f3420', 'Smiles and sunshine'],
+      ['August', '🌙', '#66518e', '#25183e', 'Our dreamy nights'],
+      ['September', '🍂', '#8c6749', '#38251f', 'Beautiful days'],
+      ['October', '✨', '#98634c', '#3d211e', 'Golden moments'],
+      ['November', '🧣', '#61756e', '#1e302d', 'Cozy memories'],
+      ['December', '🎄', '#8a4e63', '#351a2b', 'The year we shared']
+    ];
+    monthData.forEach((m, i) => {
+      const card = document.createElement('button'); card.className = 'month-card'; card.type = 'button';
+      card.style.background = `radial-gradient(circle at 75% 25%,${m[2]},transparent 58%),linear-gradient(145deg,${m[2]},${m[3]})`;
+      card.innerHTML = `<span class="month-number">2026 • ${String(i + 1).padStart(2, '0')}</span><span class="month-icon">${m[1]}</span><span class="month-name">${m[0]}</span><span class="count">OPEN MEMORY ↗</span>`;
+      card.addEventListener('click', () => openMonth(i)); monthStage.appendChild(card);
+    });
+    function openMonth(i) {
+      const m = monthData[i]; document.getElementById('detailTitle').textContent = m[0] + ' 2026';
+      document.getElementById('detailCaption').textContent = m[4];
+      memoryGrid.innerHTML = '';
+      // Replace these image paths with your own photos: memories/january-1.jpg, etc.
+      for (let n = 1; n <= 4; n++) {
+        const tile = document.createElement('div'); tile.className = 'memory-tile';
+        const img = document.createElement('img'); img.src = `memories/${m[0].toLowerCase()}-${n}.jpg`; img.alt = `${m[0]} memory ${n}`;
+        img.onerror = () => { img.remove(); tile.style.background = `linear-gradient(${135 + n * 18}deg,${m[2]},${m[3]})`; const placeholder = document.createElement('div'); placeholder.style.cssText = 'position:absolute;inset:0;display:grid;place-items:center;font-size:34px;color:#ffe0a0'; placeholder.textContent = m[1]; tile.appendChild(placeholder); };
+        const label = document.createElement('span'); label.textContent = `${m[0]} • Memory ${n}`;
+        tile.append(img, label); memoryGrid.appendChild(tile);
+      }
+      monthStage.style.display = 'none'; monthDetail.classList.add('open');
+    }
+    document.getElementById('backMonths').addEventListener('click', () => { monthDetail.classList.remove('open'); monthStage.style.display = 'grid'; });
+
+
+    // Message button: play the supplied opening video, then reveal the parchment and type the letter.
+    const letterScreen = document.getElementById('letterScreen');
+    const letterTyped = document.getElementById('letterTyped');
+    const letterHint = document.getElementById('letterHint');
+    const letterIntroVideo = document.getElementById('letterIntroVideo');
+    const openingLetterVideo = document.getElementById('openingLetterVideo');
+    let letterTypingTimer = null;
+
+    const letterMessage = "My love, as we welcome 2027, I just want you to know how much you mean to me. No matter the distance or challenges, my heart will always choose you. May this year bring you endless happiness, beautiful memories, and all your dreams come true. I hope to make every moment special with you. Happy New Year, baby! I love you, always. ❤️";
+    function showParchmentAndType() {
+      letterIntroVideo.classList.remove('on');
+      letterIntroVideo.setAttribute('aria-hidden', 'true');
+      letterScreen.classList.add('on');
+      letterScreen.setAttribute('aria-hidden', 'false');
+      letterTyped.textContent = '';
+      letterHint.textContent = 'A little letter, written just for you…';
+      if (letterTypingTimer) clearInterval(letterTypingTimer);
+      const words = letterMessage.split(/\s+/);
+      let i = 0;
+      letterTypingTimer = setInterval(() => {
+        letterTyped.textContent += (i === 0 ? '' : ' ') + words[i];
+        i++;
+        if (i >= words.length) {
+          clearInterval(letterTypingTimer);
+          letterTypingTimer = null;
+          letterHint.textContent = 'Every word comes straight from my heart ❤️';
+        }
+      }, 230);
+    }
+
+    document.getElementById('openLetter').addEventListener('click', () => {
+      if (letterTypingTimer) clearInterval(letterTypingTimer);
+      letterScreen.classList.remove('on');
+      letterScreen.setAttribute('aria-hidden', 'true');
+      letterIntroVideo.classList.add('on');
+      letterIntroVideo.setAttribute('aria-hidden', 'false');
+      openingLetterVideo.currentTime = 0;
+      openingLetterVideo.muted = false;
+      const playAttempt = openingLetterVideo.play();
+      if (playAttempt && typeof playAttempt.catch === 'function') {
+        playAttempt.catch(() => {
+          // If browser blocks autoplay with sound, retry muted so the video still starts.
+          openingLetterVideo.muted = true;
+          openingLetterVideo.play().catch(() => {
+            letterHint.textContent = 'Please check opening-letter.mp4 and try again.';
+          });
+        });
+      }
+    });
+
+    openingLetterVideo.addEventListener('ended', showParchmentAndType);
+    document.getElementById('closeIntroVideo').addEventListener('click', () => {
+      openingLetterVideo.pause();
+      openingLetterVideo.currentTime = 0;
+      letterIntroVideo.classList.remove('on');
+      letterIntroVideo.setAttribute('aria-hidden', 'true');
+    });
+    document.getElementById('closeLetter').addEventListener('click', () => {
+      letterScreen.classList.remove('on', 'opened');
+      letterScreen.setAttribute('aria-hidden', 'true');
+      if (letterTypingTimer) clearInterval(letterTypingTimer);
+      letterTypingTimer = null;
+    });
+
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate); const dt = Math.min(clock.getDelta(), .05), elapsed = clock.elapsedTime;
+      portalLight.intensity = 78 + Math.sin(elapsed * 2) * 8;
+      if (celebrationStarted) {
+        const celebrationTime = performance.now() - celebrationStart;
+        // A slow cinematic camera drift while the two-minute fireworks show plays.
+        camera.position.x = Math.sin(celebrationTime * .00022) * .85;
+        camera.position.y = 7.2 + Math.sin(celebrationTime * .00031) * .22;
+        camera.lookAt(Math.sin(celebrationTime * .00018) * .35, 1.2, -7.2);
+        if (celebrationTime < 120000 && celebrationTime - lastFirework > 620) {
+          launchFirework(); lastFirework = celebrationTime;
+          if (Math.random() > .45) setTimeout(launchFirework, 220 + Math.random() * 280);
+        }
+        updateFireworks(dt);
+        if (celebrationTime >= 120000) { celebrationStarted = false; }
+      }
+      renderer.render(scene, camera);
+      if (journeyStarted) {
+        const duration = 10500, raw = Math.min((performance.now() - journeyStart) / duration, 1);
+        const t = raw * 0.88; // move from the near 2026 end towards the far 2027 portal
+        const p = roadCurve.getPointAt(t), tangent = roadCurve.getTangentAt(t), side = new THREE.Vector3().crossVectors(tangent, new THREE.Vector3(0, 1, 0)).normalize();
+        travellerMe.position.copy(p).addScaledVector(side, -.42); travellerYou.position.copy(p).addScaledVector(side, .42);
+        travellerMe.position.y = .16 + Math.sin(elapsed * 5) * .035; travellerYou.position.y = .16 + Math.sin(elapsed * 5 + 1) * .035;
+        projectTag(travellerMe, meTag); projectTag(travellerYou, youTag); meTag.style.opacity = youTag.style.opacity = '1';
+        if (raw >= 1) {
+          journeyStarted = false; meTag.style.opacity = youTag.style.opacity = '0'; year.textContent = '2027'; year.style.transform = 'translateX(-50%) scale(1.12)'; year.style.boxShadow = '0 0 38px #ffdc91'; setTimeout(() => {
+            finish.classList.add('on');
+            const video = document.getElementById('loveVideo');
+            const playBtn = document.getElementById('playVideoBtn');
+
+            // Wait until the browser has loaded video metadata before seeking/playing.
+            const startVideo = () => {
+              try { video.currentTime = 0; } catch (e) { }
+              const playPromise = video.play();
+              if (playPromise && typeof playPromise.catch === 'function') {
+                playPromise.then(() => { playBtn.style.display = 'none'; })
+                  .catch(() => { playBtn.style.display = 'block'; });
+              }
+            };
+            video.muted = true;
+            video.playsInline = true;
+            video.load();
+            if (video.readyState >= 1) startVideo();
+            else video.addEventListener('loadedmetadata', startVideo, { once: true });
+
+            video.addEventListener('error', () => {
+              playBtn.textContent = 'Video not found — check your-video.mp4';
+              playBtn.style.display = 'block';
+            }, { once: true });
+            playBtn.addEventListener('click', () => {
+              video.muted = true;
+              video.play().then(() => { playBtn.style.display = 'none'; })
+                .catch(() => { playBtn.textContent = 'Cannot play this video file'; });
+            });
+            startLoveWriting();
+            celebrationStarted = true; celebrationStart = performance.now(); lastFirework = 0;
+          }, 650);
+        }
+      }
+    }
+    animate();
+
+    const timer = setInterval(() => { progress = Math.min(100, progress + 1); pct.textContent = progress; fill.style.width = progress + '%'; if (progress >= 100) { clearInterval(timer); setTimeout(() => { loader.classList.add('hide'); journeyStarted = true; journeyStart = performance.now(); hint.classList.add('on'); }, 500); } }, 30);
+  </script>
+  </main>
+</body>
+
+</html>
